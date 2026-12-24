@@ -52,4 +52,24 @@ describe("/contributions behaviour", () => {
 
     cy.url().should("include", "contributions");
   });
+
+  it("Should not execute code injected in the preTax field", () => {
+    cy.userSignIn();
+    cy.visitPage("/contributions");
+    cy.get("table")
+      .find("input")
+      .first()
+      .clear()
+      .type("process.exit(1)", {
+        parseSpecialCharSequences: false
+      });
+
+    cy.get("button[type='submit']")
+      .click();
+
+    // The server must stay alive and reject the value as invalid
+    cy.get(".alert-danger")
+      .should("be.visible");
+    cy.url().should("include", "contributions");
+  });
 });
